@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Planner — Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="topbar">
+    <h2>AI Study Planner</h2>
+    <div>
+      <span class="who" id="who"></span>
+      <button class="btn small secondary" id="logout-btn">Logout</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- LEFT: data entry -->
+    <div>
+      <div class="card">
+        <h3>Add Subject</h3>
+        <form id="subject-form">
+          <label>Name</label>
+          <input type="text" id="subject-name" required />
+          <div class="row">
+            <div>
+              <label>Difficulty (1-5)</label>
+              <select id="subject-difficulty">
+                <option value="1">1 - Easy</option>
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+                <option value="5">5 - Hard</option>
+              </select>
+            </div>
+            <div>
+              <label>Confidence (1-5)</label>
+              <select id="subject-confidence">
+                <option value="1">1 - Low</option>
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+                <option value="5">5 - High</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn" type="submit">Add Subject</button>
+        </form>
+        <div id="subjects-list" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="card">
+  <h3>Add Fixed Class Slot</h3>
+  <form id="class-form">
+    <label>Subject</label>
+    <select id="class-subject" required></select>
+    <label>Day</label>
+    <select id="class-day">
+      <option>Mon</option><option>Tue</option><option>Wed</option>
+      <option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option>
+    </select>
+    <div class="row">
+      <div>
+        <label>Start</label>
+        <input type="time" id="class-start" required />
+      </div>
+      <div>
+        <label>End</label>
+        <input type="time" id="class-end" required />
+      </div>
+    </div>
+    <button class="btn" type="submit">Add Class Slot</button>
+  </form>
+  <div id="classes-list" style="margin-top:14px;"></div>
+
+  <!-- COPY DAY SECTION -->
+  <div id="copy-day-section" class="hidden" style="margin-top:16px; border-top:1px solid #2a2f3a; padding-top:14px;">
+    <p style="font-size:13px; color:#aab2c0; margin-bottom:10px;">
+      Copy all slots from
+      <select id="copy-source-day" style="width:auto; padding:4px 8px; margin: 0 6px;">
+        <option>Mon</option><option>Tue</option><option>Wed</option>
+        <option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option>
+      </select>
+      to:
+    </p>
+    <div id="copy-day-checkboxes" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <label class="day-check"><input type="checkbox" value="Mon"> Mon</label>
+      <label class="day-check"><input type="checkbox" value="Tue"> Tue</label>
+      <label class="day-check"><input type="checkbox" value="Wed"> Wed</label>
+      <label class="day-check"><input type="checkbox" value="Thu"> Thu</label>
+      <label class="day-check"><input type="checkbox" value="Fri"> Fri</label>
+      <label class="day-check"><input type="checkbox" value="Sat"> Sat</label>
+      <label class="day-check"><input type="checkbox" value="Sun"> Sun</label>
+    </div>
+    <button class="btn" id="copy-day-btn" style="width:auto; padding:8px 16px;">Copy Slots</button>
+    <span class="msg" id="copy-msg" style="display:inline-block; margin-left:10px;"></span>
+  </div>
+
+  <button class="btn secondary" id="toggle-copy-btn" style="margin-top:12px; width:100%; font-size:13px;">
+    📋 Copy a day's slots to other days
+  </button>
+</div>
+
+      
+
+      <div class="card">
+        <h3>Add Task</h3>
+        <form id="task-form">
+          <label>Subject</label>
+          <select id="task-subject" required></select>
+          <label>Title</label>
+          <input type="text" id="task-title" required />
+          <label>Type</label>
+          <select id="task-type">
+            <option value="exam">Exam</option>
+            <option value="assignment">Assignment</option>
+            <option value="topic">Topic</option>
+          </select>
+          <label>Deadline</label>
+          <input type="datetime-local" id="task-deadline" required />
+          <label>Estimated Hours</label>
+          <input type="number" id="task-hours" min="0.5" step="0.5" value="2" required />
+          <button class="btn" type="submit">Add Task</button>
+        </form>
+        <div id="tasks-list" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>Set a Goal</h3>
+        <form id="goal-form">
+          <label>Subject</label>
+          <select id="goal-subject" required></select>
+          <label>Type</label>
+          <select id="goal-type">
+            <option value="weekly">Weekly</option>
+            <option value="daily">Daily</option>
+          </select>
+          <label>Target Hours</label>
+          <input type="number" id="goal-hours" min="0.5" step="0.5" value="5" required />
+          <div class="row">
+            <div>
+              <label>Start Date</label>
+              <input type="date" id="goal-start" required />
+            </div>
+            <div>
+              <label>End Date</label>
+              <input type="date" id="goal-end" required />
+            </div>
+          </div>
+          <button class="btn" type="submit">Add Goal</button>
+        </form>
+        <div id="goals-list" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: generate + view timetable -->
+    <div>
+      <div class="card">
+        <h3>Your Study Timetable</h3>
+        <button class="btn" id="generate-btn" style="width:auto; padding:10px 20px;">⚡ Generate Timetable</button>
+        <span class="msg" id="generate-msg" style="display:inline-block; margin-left:12px;"></span>
+      </div>
+
+      <div class="card">
+        <h3>Upcoming Study Slots</h3>
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Time</th><th>Subject</th><th>Task</th><th>Type</th><th>Done</th></tr>
+          </thead>
+          <tbody id="schedule-body">
+            <tr><td colspan="6" style="color:#8b93a1;">No timetable generated yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
