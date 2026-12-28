@@ -22,13 +22,27 @@ router.get('/', async (req, res) => {
 // POST new subject
 router.post('/', async (req, res) => {
   try {
-    const { name, difficulty, confidence } = req.body;
-    if (!name) return res.status(400).json({ error: 'Subject name is required.' });
+    const { name, difficulty = 3, confidence = 3 } = req.body;
+
+if (typeof name !== 'string' || !name.trim()) {
+  return res.status(400).json({
+    error: 'Subject name is required.'
+  });
+}
+
+if (!Number.isInteger(Number(difficulty)) ||
+    Number(difficulty) < 1 || Number(difficulty) > 5 ||
+    !Number.isInteger(Number(confidence)) ||
+    Number(confidence) < 1 || Number(confidence) > 5) {
+  return res.status(400).json({
+    error: 'Difficulty and confidence must be integers from 1 to 5.'
+  });
+}
 
     const [result] = await pool.query(
-      'INSERT INTO subjects (user_id, name, difficulty, confidence) VALUES (?, ?, ?, ?)',
-      [req.user.id, name, difficulty || 3, confidence || 3]
-    );
+  'INSERT INTO subjects (user_id, name, difficulty, confidence) VALUES (?, ?, ?, ?)',
+  [req.user.id, name.trim(), Number(difficulty), Number(confidence)]
+);
 
     res.status(201).json({ id: result.insertId, name, difficulty, confidence });
   } catch (err) {

@@ -1,8 +1,24 @@
 import { api, saveAuth, getToken } from './api.js';
+import { QUOTES } from './quotes.js';
 
-// If already logged in, skip straight to the dashboard
 if (getToken()) location.href = 'dashboard.html';
 
+// ---------- Rotating motivational quote ----------
+const quoteEl = document.getElementById('quote-text');
+let quoteIndex = Math.floor(Math.random() * QUOTES.length);
+
+function showQuote() {
+  if (!quoteEl) return;
+  quoteEl.classList.remove('fade-in');
+  void quoteEl.offsetWidth; // restart animation
+  quoteEl.textContent = `"${QUOTES[quoteIndex]}"`;
+  quoteEl.classList.add('fade-in');
+  quoteIndex = (quoteIndex + 1) % QUOTES.length;
+}
+showQuote();
+setInterval(showQuote, 5000);
+
+// ---------- Tabs + forms (unchanged logic) ----------
 const tabLogin = document.getElementById('tab-login');
 const tabSignup = document.getElementById('tab-signup');
 const loginForm = document.getElementById('login-form');

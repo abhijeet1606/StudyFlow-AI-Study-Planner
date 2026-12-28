@@ -2,180 +2,624 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E📘%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study Planner — Dashboard</title>
+  <title>StudyFlow — Dashboard</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <div class="topbar">
-    <h2>AI Study Planner</h2>
-    <div>
-      <span class="who" id="who"></span>
+
+<body class="dashboard-page auth-checking">
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark">📘</div>
+      <div>
+        <div class="brand-name">StudyFlow</div>
+        <div class="brand-subtitle">AI Study Planner</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="refresh-btn" title="Refresh dashboard" aria-label="Refresh dashboard">↻</button>
+      <div class="user-chip">
+        <div class="avatar" id="avatar">S</div>
+        <span id="who"></span>
+      </div>
       <button class="btn small secondary" id="logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <div class="dashboard-shell">
+    <aside class="sidebar" id="sidebar">
+      <nav>
+        <a class="nav-item active" href="#overview">⌂ <span>Overview</span></a>
+        <a class="nav-item" href="#today">◷ <span>Today's Plan</span></a>
+        <a class="nav-item" href="#tasks-section">✓ <span>Tasks</span></a>
+        <a class="nav-item" href="#subjects-section">◈ <span>Subjects</span></a>
+        <a class="nav-item" href="#goals-section">◎ <span>Goals</span></a>
+        <a class="nav-item" href="#manage">⚙ <span>Manage Data</span></a>
+      </nav>
+      <div class="sidebar-tip">
+        <div class="tip-icon">✨</div>
+        <strong>Study smarter</strong>
+        <p>Generate a plan and let your priorities guide what to study next.</p>
+      </div>
+    </aside>
+
+    <main class="dashboard-main" id="overview">
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow" id="today-date">TODAY</p>
+          <h1 id="greeting">Welcome back!</h1>
+          <p class="welcome-copy">Here’s what your study day looks like.</p>
+        </div>
+        <button class="btn generate-primary" id="generate-btn">✨ Generate My Study Plan</button>
+      </section>
+
+      <div class="dashboard-message msg" id="dashboard-msg"></div>
+
+      <section class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue">📚</div>
+          <div><span>Subjects</span><strong id="stat-subjects">0</strong><small>in your planner</small></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">⚠</div>
+          <div><span>Pending tasks</span><strong id="stat-tasks">0</strong><small>need attention</small></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">⏱</div>
+          <div><span>Planned hours</span><strong id="stat-hours">0h</strong><small>in generated plan</small></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">🔥</div>
+          <div><span>Study streak</span><strong id="stat-streak">0 days</strong><small>keep it going</small></div>
+        </div>
+      </section>
+
+      <section class="main-grid">
+        <div class="left-column">
+          <section class="panel" id="today">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">YOUR DAY</span>
+                <h2>Today's Plan</h2>
+              </div>
+              <div class="plan-heading-actions"><span class="now-chip" id="now-chip">Now</span><span class="date-chip" id="plan-date"></span></div>
+            </div>
+            <div id="today-plan" class="timeline">
+              <div class="empty-state">No plan for today yet. Generate your study plan to get started.</div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">PLANNER</span>
+                <h2>Upcoming Study Sessions</h2>
+              </div>
+              <span class="progress-mini" id="progress-text">0/0 completed</span>
+            </div>
+            <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+            <div id="upcoming-sessions" class="session-list"></div>
+          </section>
+        </div>
+
+        <div class="right-column">
+          <section class="panel ai-card">
+            <div class="ai-glow"></div>
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">SMART RECOMMENDATION</span>
+                <h2>What should I study?</h2>
+              </div>
+              <span class="ai-badge">AI</span>
+            </div>
+            <div id="recommendation">
+              <div class="recommendation-empty">Generate a plan to get a personalized recommendation.</div>
+            </div>
+          </section>
+
+          <section class="panel" id="tasks-section">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">ATTENTION</span>
+                <h2>Priority Tasks</h2>
+              </div>
+              <a href="#manage" class="panel-link">Manage →</a>
+            </div>
+            <div id="priority-tasks"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="section-block" id="subjects-section">
+        <div class="section-title-row">
+          <div>
+            <span class="section-kicker">YOUR LEARNING</span>
+            <h2>Subject Progress</h2>
+          </div>
+          <a href="#manage" class="panel-link">Manage subjects →</a>
+        </div>
+        <div class="subject-grid" id="subject-progress"></div>
+      </section>
+
+      <section class="section-block" id="goals-section">
+        <div class="section-title-row">
+          <div>
+            <span class="section-kicker">TARGETS</span>
+            <h2>Study Goals</h2>
+          </div>
+          <a href="#manage" class="panel-link">Manage goals →</a>
+        </div>
+        <div class="goal-grid" id="goal-progress"></div>
+      </section>
+
+      <section class="section-block">
+        <div class="section-title-row">
+          <div>
+            <span class="section-kicker">LOOK AHEAD</span>
+            <h2>Next 7 Days</h2>
+          </div>
+        </div>
+        <div class="week-strip" id="week-strip"></div>
+      </section>
+
+      <section class="section-block">
+        <div class="section-title-row">
+          <div>
+            <span class="section-kicker">SCHEDULE</span>
+            <h2>Weekly Timetable</h2>
+          </div>
+          <div class="week-navigation">
+            <button class="week-nav-btn" id="prev-week-btn" type="button">←</button>
+            <button class="week-today-btn" id="this-week-btn" type="button">This Week</button>
+            <button class="week-nav-btn" id="next-week-btn" type="button">→</button>
+          </div>
+        </div>
+        <div class="weekly-board" id="weekly-board"></div>
+      </section>
+
+      <section class="manage-section" id="manage">
+  <div class="section-title-row">
+    <div>
+      <span class="section-kicker">SETUP</span>
+      <h2>Manage Your Planner</h2>
+      <p class="section-description">
+        Add subjects, fixed classes, tasks and goals. These inputs power your study plan.
+      </p>
     </div>
   </div>
 
-  <div class="layout">
-    <!-- LEFT: data entry -->
-    <div>
-      <div class="card">
-        <h3>Add Subject</h3>
+  <div class="manage-columns">
+
+    <!-- ================= LEFT COLUMN ================= -->
+    <div class="manage-column">
+
+      <!-- ADD SUBJECT -->
+      <section class="panel" id="subject-form-panel">
+        <div class="panel-heading">
+          <h2>Add Subject</h2>
+        </div>
+
         <form id="subject-form">
           <label>Name</label>
-          <input type="text" id="subject-name" required />
+          <input
+            type="text"
+            id="subject-name"
+            placeholder="e.g. Data Structures"
+            required
+          />
+
           <div class="row">
             <div>
-              <label>Difficulty (1-5)</label>
+              <label>Difficulty (1–5)</label>
               <select id="subject-difficulty">
-                <option value="1">1 - Easy</option>
+                <option value="1">1 — Easy</option>
                 <option value="2">2</option>
                 <option value="3" selected>3</option>
                 <option value="4">4</option>
-                <option value="5">5 - Hard</option>
+                <option value="5">5 — Hard</option>
               </select>
             </div>
+
             <div>
-              <label>Confidence (1-5)</label>
+              <label>Confidence (1–5)</label>
               <select id="subject-confidence">
-                <option value="1">1 - Low</option>
+                <option value="1">1 — Low</option>
                 <option value="2">2</option>
                 <option value="3" selected>3</option>
                 <option value="4">4</option>
-                <option value="5">5 - High</option>
+                <option value="5">5 — High</option>
               </select>
             </div>
           </div>
+
           <button class="btn" type="submit">Add Subject</button>
         </form>
-        <div id="subjects-list" style="margin-top:14px;"></div>
-      </div>
 
-      <div class="card">
-  <h3>Add Fixed Class Slot</h3>
-  <form id="class-form">
-    <label>Subject</label>
-    <select id="class-subject" required></select>
-    <label>Day</label>
-    <select id="class-day">
-      <option>Mon</option><option>Tue</option><option>Wed</option>
-      <option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option>
-    </select>
-    <div class="row">
-      <div>
-        <label>Start</label>
-        <input type="time" id="class-start" required />
-      </div>
-      <div>
-        <label>End</label>
-        <input type="time" id="class-end" required />
-      </div>
-    </div>
-    <button class="btn" type="submit">Add Class Slot</button>
-  </form>
-  <div id="classes-list" style="margin-top:14px;"></div>
+        <div id="subjects-list" class="manage-list"></div>
+      </section>
 
-  <!-- COPY DAY SECTION -->
-  <div id="copy-day-section" class="hidden" style="margin-top:16px; border-top:1px solid #2a2f3a; padding-top:14px;">
-    <p style="font-size:13px; color:#aab2c0; margin-bottom:10px;">
-      Copy all slots from
-      <select id="copy-source-day" style="width:auto; padding:4px 8px; margin: 0 6px;">
-        <option>Mon</option><option>Tue</option><option>Wed</option>
-        <option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option>
-      </select>
-      to:
-    </p>
-    <div id="copy-day-checkboxes" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-      <label class="day-check"><input type="checkbox" value="Mon"> Mon</label>
-      <label class="day-check"><input type="checkbox" value="Tue"> Tue</label>
-      <label class="day-check"><input type="checkbox" value="Wed"> Wed</label>
-      <label class="day-check"><input type="checkbox" value="Thu"> Thu</label>
-      <label class="day-check"><input type="checkbox" value="Fri"> Fri</label>
-      <label class="day-check"><input type="checkbox" value="Sat"> Sat</label>
-      <label class="day-check"><input type="checkbox" value="Sun"> Sun</label>
-    </div>
-    <button class="btn" id="copy-day-btn" style="width:auto; padding:8px 16px;">Copy Slots</button>
-    <span class="msg" id="copy-msg" style="display:inline-block; margin-left:10px;"></span>
-  </div>
 
-  <button class="btn secondary" id="toggle-copy-btn" style="margin-top:12px; width:100%; font-size:13px;">
-    📋 Copy a day's slots to other days
-  </button>
-</div>
+      <!-- DAILY ACTIVITIES -->
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>Daily Activities</h2>
+        </div>
 
-      
+        <p class="manage-description">
+          Add personal activities so StudyFlow knows when you are unavailable.
+        </p>
 
-      <div class="card">
-        <h3>Add Task</h3>
-        <form id="task-form">
-          <label>Subject</label>
-          <select id="task-subject" required></select>
-          <label>Title</label>
-          <input type="text" id="task-title" required />
-          <label>Type</label>
-          <select id="task-type">
-            <option value="exam">Exam</option>
-            <option value="assignment">Assignment</option>
-            <option value="topic">Topic</option>
+        <form id="activity-form">
+
+          <label>Activity Name</label>
+          <input
+            type="text"
+            id="activity-name"
+            placeholder="e.g. Gym, Lunch, Travel"
+            required
+          />
+
+          <label>Day</label>
+          <select id="activity-day">
+            <option value="Every Day">Every Day</option>
+            <option value="Mon">Monday</option>
+            <option value="Tue">Tuesday</option>
+            <option value="Wed">Wednesday</option>
+            <option value="Thu">Thursday</option>
+            <option value="Fri">Friday</option>
+            <option value="Sat">Saturday</option>
+            <option value="Sun">Sunday</option>
           </select>
-          <label>Deadline</label>
-          <input type="datetime-local" id="task-deadline" required />
-          <label>Estimated Hours</label>
-          <input type="number" id="task-hours" min="0.5" step="0.5" value="2" required />
-          <button class="btn" type="submit">Add Task</button>
-        </form>
-        <div id="tasks-list" style="margin-top:14px;"></div>
-      </div>
 
-      <div class="card">
-        <h3>Set a Goal</h3>
+          <div class="row">
+            <div>
+              <label>Start Time</label>
+              <input
+                type="time"
+                id="activity-start"
+                required
+              />
+            </div>
+
+            <div>
+              <label>End Time</label>
+              <input
+                type="time"
+                id="activity-end"
+                required
+              />
+            </div>
+          </div>
+
+          <button class="btn" type="submit">
+            Add Activity
+          </button>
+
+          <span
+            id="activity-msg"
+            class="msg"
+            style="display:block; margin-top:8px;"
+          ></span>
+
+        </form>
+
+        <div id="activities-list" class="manage-list"></div>
+      </section>
+
+
+      <!-- SET A GOAL -->
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>Set a Goal</h2>
+        </div>
+
         <form id="goal-form">
+
           <label>Subject</label>
           <select id="goal-subject" required></select>
+
           <label>Type</label>
           <select id="goal-type">
             <option value="weekly">Weekly</option>
             <option value="daily">Daily</option>
           </select>
+
           <label>Target Hours</label>
-          <input type="number" id="goal-hours" min="0.5" step="0.5" value="5" required />
+          <input
+            type="number"
+            id="goal-hours"
+            min="0.5"
+            step="0.5"
+            value="5"
+            required
+          />
+
           <div class="row">
             <div>
               <label>Start Date</label>
-              <input type="date" id="goal-start" required />
+              <input
+                type="date"
+                id="goal-start"
+                required
+              />
             </div>
+
             <div>
               <label>End Date</label>
-              <input type="date" id="goal-end" required />
+              <input
+                type="date"
+                id="goal-end"
+                required
+              />
             </div>
           </div>
-          <button class="btn" type="submit">Add Goal</button>
+
+          <button class="btn" type="submit">
+            Add Goal
+          </button>
+
         </form>
-        <div id="goals-list" style="margin-top:14px;"></div>
-      </div>
+
+        <div id="goals-list" class="manage-list"></div>
+      </section>
+
     </div>
 
-    <!-- RIGHT: generate + view timetable -->
-    <div>
-      <div class="card">
-        <h3>Your Study Timetable</h3>
-        <button class="btn" id="generate-btn" style="width:auto; padding:10px 20px;">⚡ Generate Timetable</button>
-        <span class="msg" id="generate-msg" style="display:inline-block; margin-left:12px;"></span>
+
+    <!-- ================= RIGHT COLUMN ================= -->
+    <div class="manage-column">
+
+      <!-- FIXED CLASS SCHEDULE -->
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>Fixed Class Schedule</h2>
+        </div>
+
+        <form id="class-form">
+
+          <label>Subject</label>
+          <select id="class-subject" required></select>
+
+          <label>Day</label>
+          <select id="class-day">
+            <option>Mon</option>
+            <option>Tue</option>
+            <option>Wed</option>
+            <option>Thu</option>
+            <option>Fri</option>
+            <option>Sat</option>
+            <option>Sun</option>
+          </select>
+
+          <div class="row">
+            <div>
+              <label>Start</label>
+              <input
+                type="time"
+                id="class-start"
+                required
+              />
+            </div>
+
+            <div>
+              <label>End</label>
+              <input
+                type="time"
+                id="class-end"
+                required
+              />
+            </div>
+          </div>
+
+          <button class="btn" type="submit">
+            Add Class Slot
+          </button>
+
+        </form>
+
+        <div id="classes-list" class="manage-list"></div>
+
+        <div id="copy-day-section" class="copy-tool hidden">
+
+          <p>
+            Copy all slots from
+            <select id="copy-source-day" class="inline-select">
+              <option>Mon</option>
+              <option>Tue</option>
+              <option>Wed</option>
+              <option>Thu</option>
+              <option>Fri</option>
+              <option>Sat</option>
+              <option>Sun</option>
+            </select>
+            to:
+          </p>
+
+          <div id="copy-day-checkboxes" class="day-checks">
+            <label class="day-check">
+              <input type="checkbox" value="Mon"> Mon
+            </label>
+
+            <label class="day-check">
+              <input type="checkbox" value="Tue"> Tue
+            </label>
+
+            <label class="day-check">
+              <input type="checkbox" value="Wed"> Wed
+            </label>
+
+            <label class="day-check">
+              <input type="checkbox" value="Thu"> Thu
+            </label>
+
+            <label class="day-check">
+              <input type="checkbox" value="Fri"> Fri
+            </label>
+
+            <label class="day-check">
+              <input type="checkbox" value="Sat"> Sat
+            </label>
+
+            <label class="day-check">
+              <input type="checkbox" value="Sun"> Sun
+            </label>
+          </div>
+
+          <button
+            class="btn secondary compact-btn"
+            id="copy-day-btn"
+            type="button"
+          >
+            Copy Slots
+          </button>
+
+          <span class="msg" id="copy-msg"></span>
+
+        </div>
+
+        <button
+          class="btn secondary toggle-btn"
+          id="toggle-copy-btn"
+          type="button"
+        >
+          📋 Copy a day's slots to other days
+        </button>
+
+      </section>
+
+
+      <!-- ADD TASK -->
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>Add Task</h2>
+        </div>
+
+        <form id="task-form">
+
+          <label>Subject</label>
+          <select id="task-subject" required></select>
+
+          <label>Title</label>
+          <input
+            type="text"
+            id="task-title"
+            placeholder="e.g. Prepare DBMS notes"
+            required
+          />
+
+          <div class="row">
+            <div>
+              <label>Type</label>
+              <select id="task-type">
+                <option value="exam">Exam</option>
+                <option value="assignment">Assignment</option>
+                <option value="topic">Topic</option>
+              </select>
+            </div>
+
+            <div>
+              <label>Priority</label>
+              <select id="task-priority">
+                <option value="1">1 — Low</option>
+                <option value="2">2</option>
+                <option value="3" selected>3 — Medium</option>
+                <option value="4">4</option>
+                <option value="5">5 — Urgent</option>
+              </select>
+            </div>
+          </div>
+
+          <label>Deadline</label>
+          <input
+            type="datetime-local"
+            id="task-deadline"
+            required
+          />
+
+          <label>Estimated Hours</label>
+          <input
+            type="number"
+            id="task-hours"
+            min="0.5"
+            step="0.5"
+            value="2"
+            required
+          />
+
+          <button class="btn" type="submit">
+            Add Task
+          </button>
+
+        </form>
+
+        <div id="tasks-list" class="manage-list"></div>
+      </section>
+
+    </div>
+
+  </div>
+</section>
+    </main>
+  </div>
+
+  <canvas class="confetti-canvas" id="confetti-canvas"></canvas>
+
+  
+  <div class="plan-modal hidden" id="plan-modal" aria-hidden="true">
+    <div class="plan-modal-backdrop"></div>
+    <div class="plan-modal-card" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
+      <div class="plan-modal-icon" id="plan-modal-icon">🧠</div>
+      <span class="section-kicker">STUDYFLOW AI</span>
+      <h2 id="plan-modal-title">Building your study plan</h2>
+      <p id="plan-modal-subtitle">Analyzing your study data and finding the best schedule.</p>
+
+      <div class="generation-steps">
+        <div class="generation-step active" id="gen-step-1">
+          <span class="step-icon">1</span>
+          <span>Analyzing your subjects and tasks</span>
+          <b>✓</b>
+        </div>
+        <div class="generation-step" id="gen-step-2">
+          <span class="step-icon">2</span>
+          <span>Checking deadlines and priorities</span>
+          <b>✓</b>
+        </div>
+        <div class="generation-step" id="gen-step-3">
+          <span class="step-icon">3</span>
+          <span>Avoiding fixed classes and conflicts</span>
+          <b>✓</b>
+        </div>
+        <div class="generation-step" id="gen-step-4">
+          <span class="step-icon">4</span>
+          <span>Creating balanced study sessions</span>
+          <b>✓</b>
+        </div>
       </div>
 
-      <div class="card">
-        <h3>Upcoming Study Slots</h3>
-        <table>
-          <thead>
-            <tr><th>Date</th><th>Time</th><th>Subject</th><th>Task</th><th>Type</th><th>Done</th></tr>
-          </thead>
-          <tbody id="schedule-body">
-            <tr><td colspan="6" style="color:#8b93a1;">No timetable generated yet.</td></tr>
-          </tbody>
-        </table>
+      <div class="generation-progress">
+        <div class="generation-progress-bar">
+          <span id="generation-progress-fill"></span>
+        </div>
+        <span id="generation-progress-text">0%</span>
       </div>
+
+      <div class="generation-result hidden" id="generation-result">
+    <strong>✓ Your study plan is ready!</strong>
+<span id="generation-result-text">Your plan has been generated successfully.</span>
+</div>
+
+      <button class="btn modal-close-btn hidden" id="plan-modal-close" type="button">View My Plan</button>
     </div>
   </div>
 
+<script type="module" src="utils.js"></script>
+  <!-- Your existing file is named cofetti.js, so keep the correct filename here. -->
+  <script type="module" src="cofetti.js"></script>
   <script type="module" src="dashboard.js"></script>
 </body>
 </html>

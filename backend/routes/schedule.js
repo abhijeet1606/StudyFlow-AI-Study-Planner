@@ -6,14 +6,15 @@ const { generateSchedule } = require('../utils/scheduler');
 const router = express.Router();
 router.use(authenticateToken);
 
-// POST /api/schedule/generate - runs the algorithm and rebuilds study_slots
+// POST /api/schedule/generate - runs the V9 planner and rebuilds study_slots
 router.post('/generate', async (req, res) => {
   try {
-    const slots = await generateSchedule(req.user.id);
+    const result = await generateSchedule(req.user.id);
     res.json({
       message: 'Schedule generated successfully.',
-      slotCount: slots.length,
-      slots
+      slotCount: result.slots.length,
+      slots: result.slots,
+      warnings: result.warnings
     });
   } catch (err) {
     console.error(err);
@@ -42,38 +43,95 @@ router.get('/', async (req, res) => {
   }
 });
 
-// PUT /api/schedule/:id/complete - mark a slot as completed, update goal progress
+// PUT /api/schedule/:id/complete
+// Mark a study slot as completed and update goal progress exactly once.
+
 router.put('/:id/complete', async (req, res) => {
+  let connection;
+
   try {
-    const [slots] = await pool.query(
-      `SELECT ss.*, t.subject_id, 
-              TIME_TO_SEC(TIMEDIFF(ss.end_time, ss.start_time)) / 3600 AS duration_hours
+    connection = await pool.getConnection();
+    await connection.beginTransaction();
+
+    const [slots] = await connection.query(
+      `SELECT ss.id, ss.completed, t.subject_id,
+              TIME_TO_SEC(
+                TIMEDIFF(ss.end_time, ss.start_time)
+              ) / 3600 AS duration_hours
        FROM study_slots ss
        JOIN tasks t ON ss.task_id = t.id
-       WHERE ss.id = ? AND ss.user_id = ?`,
+       WHERE ss.id = ? AND ss.user_id = ?
+       FOR UPDATE`,
       [req.params.id, req.user.id]
     );
 
     if (slots.length === 0) {
-      return res.status(404).json({ error: 'Study slot not found.' });
+      await connection.rollback();
+      return res.status(404).json({
+        error: 'Study slot not found.'
+      });
     }
 
     const slot = slots[0];
 
-    await pool.query('UPDATE study_slots SET completed = TRUE WHERE id = ?', [slot.id]);
+    if (Boolean(slot.completed)) {
+      await connection.commit();
+      return res.json({
+        message: 'Study slot was already completed.',
+        alreadyCompleted: true
+      });
+    }
 
-    // Update matching active goal's hours_completed
-    await pool.query(
-      `UPDATE goals 
-       SET hours_completed = hours_completed + ?
-       WHERE user_id = ? AND subject_id = ? AND end_date >= CURDATE()`,
-      [slot.duration_hours, req.user.id, slot.subject_id]
+    const hours = Number(slot.duration_hours);
+
+    if (!Number.isFinite(hours) || hours <= 0) {
+      throw new Error('Invalid study slot duration.');
+    }
+
+    await connection.query(
+      `UPDATE study_slots
+       SET completed = TRUE
+       WHERE id = ? AND user_id = ? AND completed = FALSE`,
+      [slot.id, req.user.id]
     );
 
-    res.json({ message: 'Slot marked complete.' });
+    await connection.query(
+      `UPDATE goals
+       SET hours_completed = hours_completed + ?
+       WHERE user_id = ?
+         AND subject_id = ?
+         AND start_date <= CURDATE()
+         AND end_date >= CURDATE()`,
+      [hours, req.user.id, slot.subject_id]
+    );
+
+    await connection.commit();
+
+    return res.json({
+      message: 'Slot marked complete.',
+      alreadyCompleted: false,
+      hoursAdded: hours
+    });
+
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Failed to update slot.' });
+    if (connection) {
+      try {
+        await connection.rollback();
+      } catch (rollbackErr) {
+        console.error('Transaction rollback error:', rollbackErr);
+      }
+    }
+
+    console.error('Complete slot error:', err);
+
+    return res.status(500).json({
+      error: 'Failed to update slot.'
+    });
+
+  } finally {
+    if (connection) {
+      connection.release();
+    }
   }
 });
 
